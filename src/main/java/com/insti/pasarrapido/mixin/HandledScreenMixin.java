@@ -5,7 +5,10 @@ import com.insti.pasarrapido.PasarRapidoMod;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Element;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.Generic3x3ContainerScreenHandler;
@@ -31,11 +34,14 @@ public abstract class HandledScreenMixin {
 	@Shadow protected int x;
 	@Shadow protected int y;
 	@Shadow protected int backgroundWidth;
+	@Shadow protected int titleY;
 	@Shadow protected int playerInventoryTitleY;
 	@Shadow protected abstract Slot getSlotAt(double x, double y);
 
 	@Unique private boolean pasarrapido$armadoDesdeContenedor;
 	@Unique private boolean pasarrapido$armadoDesdeJugador;
+	@Unique private BotonModo pasarrapido$btnV;
+	@Unique private BotonModo pasarrapido$btnS;
 
 	/** Solo contenedores de verdad: cofres, barriles, cofre de Ender, shulker, tolva, dispensador/soltador. */
 	@Unique
@@ -51,22 +57,62 @@ public abstract class HandledScreenMixin {
 		if (!pasarrapido$esContenedor()) {
 			return;
 		}
-		// Ambos botones juntos a la derecha de la fila "Inventario",
-		// a la izquierda de los botones de otros mods (H, ordenar).
-		int filaY = this.y + this.playerInventoryTitleY - 2;
-		int xV = this.x + this.backgroundWidth - 55;
-		int xS = this.x + this.backgroundWidth - 42;
-
-		((ScreenAccessor) this).pasarrapido$addDrawableChild(new BotonModo(xV, filaY,
-				Text.literal("v"), () -> pasarrapido$armadoDesdeContenedor, btn -> {
+		pasarrapido$btnV = new BotonModo(0, 0, Text.literal("v"),
+				() -> pasarrapido$armadoDesdeContenedor, btn -> {
 			pasarrapido$armadoDesdeContenedor = !pasarrapido$armadoDesdeContenedor;
 			pasarrapido$armadoDesdeJugador = false;
-		}));
-		((ScreenAccessor) this).pasarrapido$addDrawableChild(new BotonModo(xS, filaY,
-				Text.literal("^"), () -> pasarrapido$armadoDesdeJugador, btn -> {
+		});
+		pasarrapido$btnS = new BotonModo(0, 0, Text.literal("^"),
+				() -> pasarrapido$armadoDesdeJugador, btn -> {
 			pasarrapido$armadoDesdeJugador = !pasarrapido$armadoDesdeJugador;
 			pasarrapido$armadoDesdeContenedor = false;
-		}));
+		});
+		((ScreenAccessor) this).pasarrapido$addDrawableChild(pasarrapido$btnV);
+		((ScreenAccessor) this).pasarrapido$addDrawableChild(pasarrapido$btnS);
+		pasarrapido$colocar();
+	}
+
+	@Inject(method = "render", at = @At("HEAD"))
+	private void pasarrapido$reposicionar(net.minecraft.client.gui.DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+		pasarrapido$colocar();
+	}
+
+	/**
+	 * Coloca cada boton en su fila, a la izquierda del boton mas a la izquierda
+	 * que encuentre de otros mods (ordenar, H...) en esa misma fila. Si no hay
+	 * ninguno, lo alinea a la derecha. Se recalcula en cada frame, asi no importa
+	 * en que orden se hayan anadido los botones de otros mods.
+	 */
+	@Unique
+	private void pasarrapido$colocar() {
+		if (pasarrapido$btnV == null || pasarrapido$btnS == null) {
+			return;
+		}
+		pasarrapido$colocarEnFila(pasarrapido$btnV, this.y + this.titleY - 2);
+		pasarrapido$colocarEnFila(pasarrapido$btnS, this.y + this.playerInventoryTitleY - 2);
+	}
+
+	@Unique
+	private void pasarrapido$colocarEnFila(BotonModo boton, int filaY) {
+		int minX = this.x + this.backgroundWidth - 2; // borde derecho por defecto
+		for (Element e : ((Screen) (Object) this).children()) {
+			if (!(e instanceof ClickableWidget w) || w == pasarrapido$btnV || w == pasarrapido$btnS) {
+				continue;
+			}
+			if (w.getWidth() > 20 || w.getHeight() > 20) {
+				continue; // ignorar campos de texto y cosas grandes
+			}
+			int centroY = w.getY() + w.getHeight() / 2;
+			if (Math.abs(centroY - (filaY + 6)) > 7) {
+				continue; // otra fila
+			}
+			if (w.getX() < this.x + this.backgroundWidth / 2) {
+				continue; // solo la mitad derecha
+			}
+			minX = Math.min(minX, w.getX());
+		}
+		boton.setX(minX - 14);
+		boton.setY(filaY);
 	}
 
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)

@@ -5,13 +5,14 @@ import com.insti.pasarrapido.PasarRapidoMod;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.Drawable;
-import net.minecraft.client.gui.Element;
-import net.minecraft.client.gui.Selectable;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.screen.Generic3x3ContainerScreenHandler;
+import net.minecraft.screen.GenericContainerScreenHandler;
+import net.minecraft.screen.HopperScreenHandler;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.screen.ShulkerBoxScreenHandler;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.text.Text;
@@ -30,38 +31,38 @@ public abstract class HandledScreenMixin {
 	@Shadow protected int x;
 	@Shadow protected int y;
 	@Shadow protected int backgroundWidth;
-	@Shadow protected int titleY;
 	@Shadow protected int playerInventoryTitleY;
 	@Shadow protected abstract Slot getSlotAt(double x, double y);
 
 	@Unique private boolean pasarrapido$armadoDesdeContenedor;
 	@Unique private boolean pasarrapido$armadoDesdeJugador;
 
+	/** Solo contenedores de verdad: cofres, barriles, cofre de Ender, shulker, tolva, dispensador/soltador. */
+	@Unique
+	private boolean pasarrapido$esContenedor() {
+		return this.handler instanceof GenericContainerScreenHandler
+				|| this.handler instanceof ShulkerBoxScreenHandler
+				|| this.handler instanceof HopperScreenHandler
+				|| this.handler instanceof Generic3x3ContainerScreenHandler;
+	}
+
 	@Inject(method = "init()V", at = @At("TAIL"))
 	private void pasarrapido$botones(CallbackInfo ci) {
-		MinecraftClient client = MinecraftClient.getInstance();
-		if (client.player == null) {
+		if (!pasarrapido$esContenedor()) {
 			return;
 		}
-		boolean hayContenedor = false;
-		for (Slot s : this.handler.slots) {
-			if (s.inventory != client.player.getInventory()) {
-				hayContenedor = true;
-				break;
-			}
-		}
-		if (!hayContenedor) {
-			return; // Inventario del jugador a secas u otras pantallas: sin botones
-		}
+		// Ambos botones juntos a la derecha de la fila "Inventario",
+		// a la izquierda de los botones de otros mods (H, ordenar).
+		int filaY = this.y + this.playerInventoryTitleY - 2;
+		int xV = this.x + this.backgroundWidth - 55;
+		int xS = this.x + this.backgroundWidth - 42;
 
-		// Boton de la zona del contenedor: baja todo un tipo al inventario
-		((ScreenAccessor) this).pasarrapido$addDrawableChild(new BotonModo(this.x + this.backgroundWidth - 20, this.y + this.titleY - 3,
+		((ScreenAccessor) this).pasarrapido$addDrawableChild(new BotonModo(xV, filaY,
 				Text.literal("v"), () -> pasarrapido$armadoDesdeContenedor, btn -> {
 			pasarrapido$armadoDesdeContenedor = !pasarrapido$armadoDesdeContenedor;
 			pasarrapido$armadoDesdeJugador = false;
 		}));
-		// Boton de la zona del inventario del jugador: sube todo un tipo al contenedor
-		((ScreenAccessor) this).pasarrapido$addDrawableChild(new BotonModo(this.x + this.backgroundWidth - 20, this.y + this.playerInventoryTitleY - 3,
+		((ScreenAccessor) this).pasarrapido$addDrawableChild(new BotonModo(xS, filaY,
 				Text.literal("^"), () -> pasarrapido$armadoDesdeJugador, btn -> {
 			pasarrapido$armadoDesdeJugador = !pasarrapido$armadoDesdeJugador;
 			pasarrapido$armadoDesdeContenedor = false;
@@ -91,7 +92,6 @@ public abstract class HandledScreenMixin {
 		}
 
 		boolean ladoJugador = slot.inventory == player.getInventory();
-		// Modo contenedor: hay que pulsar un objeto del contenedor. Modo jugador: del inventario.
 		if (desdeContenedor == ladoJugador) {
 			cir.setReturnValue(true);
 			return;

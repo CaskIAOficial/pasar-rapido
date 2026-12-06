@@ -4,30 +4,18 @@ import java.util.function.BooleanSupplier;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
 /**
- * Boton cuadrado con el mismo aspecto que los de otros mods de inventario:
- * marco oscuro, cara clara con relieve (luz arriba-izquierda, sombra
- * abajo-derecha) e icono de flecha dibujado por pixeles. El tamano se copia
- * en tiempo de ejecucion del boton vecino del otro mod. Rojo al armar.
+ * Boton con texturas propias en el mismo estilo que los del mod de ordenar
+ * de David (mismo marco, relieve y paleta, 20x18). La version _sel es roja
+ * y sale en modo armado. El tamano se ajusta al del boton vecino.
  */
 public class BotonModo extends ButtonWidget {
-	private static final String[] FLECHA_ABAJO = {
-		"..##...",
-		"..##...",
-		"..##...",
-		".####..",
-		"..###..",
-		"...#..."
-	};
-	private static final String[] FLECHA_ARRIBA = {
-		"...#...",
-		"..###..",
-		".####..",
-		"..##...",
-		"..##...",
-		"..##..."
-	};
+	private static final Identifier TEX_BAJAR = Identifier.of("pasar-rapido", "textures/gui/boton_bajar.png");
+	private static final Identifier TEX_SUBIR = Identifier.of("pasar-rapido", "textures/gui/boton_subir.png");
+	private static final Identifier TEX_BAJAR_SEL = Identifier.of("pasar-rapido", "textures/gui/boton_bajar_sel.png");
+	private static final Identifier TEX_SUBIR_SEL = Identifier.of("pasar-rapido", "textures/gui/boton_subir_sel.png");
 
 	private final BooleanSupplier armado;
 	private final boolean haciaAbajo;
@@ -47,36 +35,9 @@ public class BotonModo extends ButtonWidget {
 	@Override
 	protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
 		boolean activo = this.armado.getAsBoolean();
-		int x0 = getX();
-		int y0 = getY();
-		int w = this.width;
-		int h = this.height;
-
-		int borde = 0xFF222222;
-		int cara = activo ? 0xFFCC2222 : (this.isHovered() ? 0xFFFFFFFF : 0xFFE0E0E0);
-		int luz = activo ? 0xFFFF7777 : 0xFFFFFFFF;
-		int sombra = activo ? 0xFF7A1515 : 0xFF888888;
-		int tinta = activo ? 0xFFFFFFFF : 0xFF3F3F3F;
-
-		context.fill(x0, y0, x0 + w, y0 + h, borde);
-		context.fill(x0 + 1, y0 + 1, x0 + w - 1, y0 + h - 1, cara);
-		context.fill(x0 + 1, y0 + 1, x0 + w - 1, y0 + 2, luz);
-		context.fill(x0 + 1, y0 + 1, x0 + 2, y0 + h - 1, luz);
-		context.fill(x0 + 1, y0 + h - 2, x0 + w - 1, y0 + h - 1, sombra);
-		context.fill(x0 + w - 2, y0 + 1, x0 + w - 1, y0 + h - 1, sombra);
-
-		String[] f = this.haciaAbajo ? FLECHA_ABAJO : FLECHA_ARRIBA;
-		int fw = f[0].length();
-		int fh = f.length;
-		int ix = x0 + (w - fw) / 2;
-		int iy = y0 + (h - fh) / 2;
-		for (int r = 0; r < fh; r++) {
-			String fila = f[r];
-			for (int c = 0; c < fila.length(); c++) {
-				if (fila.charAt(c) == '#') {
-					context.fill(ix + c, iy + r, ix + c + 1, iy + r + 1, tinta);
-				}
-			}
-		}
+		Identifier tex = this.haciaAbajo
+				? (activo ? TEX_BAJAR_SEL : TEX_BAJAR)
+				: (activo ? TEX_SUBIR_SEL : TEX_SUBIR);
+		context.drawTexture(tex, getX(), getY(), 0, 0, this.width, this.height, 20, 18);
 	}
 }

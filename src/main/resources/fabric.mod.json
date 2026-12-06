@@ -1,0 +1,17 @@
+{
+	"schemaVersion": 1,
+	"id": "pasar-rapido",
+	"version": "${version}",
+	"name": "Pasar rapido",
+	"description": "Botones en cofres y shulkers para mover de golpe TODOS los objetos de un tipo: del contenedor a tu inventario o al reves. El boton se pone rojo y eliges el objeto con un click.",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["com.insti.pasarrapido.PasarRapidoMod"]
+	},
+	"mixins": ["pasar-rapido.mixins.json"],
+	"depends": {
+		"minecraft": "~1.21.1",
+		"fabricloader": ">=0.16.0",
+		"java": ">=21"
+	}
+}

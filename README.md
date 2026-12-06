@@ -4,7 +4,7 @@ Mod de Minecraft **1.21.1 (Fabric)** para mover de golpe **todos los objetos de 
 
 ## Como se usa
 
-1. Abre un cofre, una shulker, un barril o un cofre de Ender. Veras dos botones nuevos, pequenos y cuadrados: **v** arriba, en la fila del titulo del contenedor, y **^** abajo, en la fila "Inventario". Cada uno copia el tamano del boton del otro mod y se coloca solo a su izquierda, sin taparlo, con el mismo estilo que los del mod de ordenar (texturas propias de 20x18 con el mismo marco, relieve y paleta; flecha dibujada; version roja al armar). (En el inventario normal, mesa de crafteo, hornos, etc. NO aparecen.)
+1. Abre un cofre, una shulker o cualquier contenedor. Veras dos botones nuevos pegados a la izquierda de los de tu mod de ordenar (o a la derecha si no lo tienes): **v** (zona del contenedor) y **^** (zona de tu inventario).
 2. Pulsa uno de los botones: se pone **rojo** (modo armado).
 3. Haz click en un objeto de esa zona: **todos** los objetos de ese tipo pasan de golpe al otro lado.
    - **v** + click en un objeto del contenedor: todos los de ese tipo bajan a tu inventario.

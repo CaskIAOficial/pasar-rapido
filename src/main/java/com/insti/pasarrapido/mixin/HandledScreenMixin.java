@@ -57,12 +57,12 @@ public abstract class HandledScreenMixin {
 		if (!pasarrapido$esContenedor()) {
 			return;
 		}
-		pasarrapido$btnV = new BotonModo(0, 0, Text.literal("v"),
+		pasarrapido$btnV = new BotonModo(0, 0, true,
 				() -> pasarrapido$armadoDesdeContenedor, btn -> {
 			pasarrapido$armadoDesdeContenedor = !pasarrapido$armadoDesdeContenedor;
 			pasarrapido$armadoDesdeJugador = false;
 		});
-		pasarrapido$btnS = new BotonModo(0, 0, Text.literal("^"),
+		pasarrapido$btnS = new BotonModo(0, 0, false,
 				() -> pasarrapido$armadoDesdeJugador, btn -> {
 			pasarrapido$armadoDesdeJugador = !pasarrapido$armadoDesdeJugador;
 			pasarrapido$armadoDesdeContenedor = false;
@@ -94,12 +94,12 @@ public abstract class HandledScreenMixin {
 
 	@Unique
 	private void pasarrapido$colocarEnFila(BotonModo boton, int filaY) {
-		int minX = this.x + this.backgroundWidth - 2; // borde derecho por defecto
+		ClickableWidget vecino = null;
 		for (Element e : ((Screen) (Object) this).children()) {
 			if (!(e instanceof ClickableWidget w) || w == pasarrapido$btnV || w == pasarrapido$btnS) {
 				continue;
 			}
-			if (w.getWidth() > 20 || w.getHeight() > 20) {
+			if (w.getWidth() > 24 || w.getHeight() > 24) {
 				continue; // ignorar campos de texto y cosas grandes
 			}
 			int centroY = w.getY() + w.getHeight() / 2;
@@ -109,10 +109,20 @@ public abstract class HandledScreenMixin {
 			if (w.getX() < this.x + this.backgroundWidth / 2) {
 				continue; // solo la mitad derecha
 			}
-			minX = Math.min(minX, w.getX());
+			if (vecino == null || w.getX() < vecino.getX()) {
+				vecino = w;
+			}
 		}
-		boton.setX(minX - 14);
-		boton.setY(filaY);
+		if (vecino != null) {
+			// Mismo tamano y altura que el boton del otro mod, pegado a su izquierda
+			boton.ponerTamano(vecino.getWidth(), vecino.getHeight());
+			boton.setX(vecino.getX() - vecino.getWidth() - 2);
+			boton.setY(vecino.getY());
+		} else {
+			boton.ponerTamano(12, 12);
+			boton.setX(this.x + this.backgroundWidth - 16);
+			boton.setY(filaY);
+		}
 	}
 
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)

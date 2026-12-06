@@ -38,6 +38,8 @@ public class BotonModo extends ButtonWidget {
 		Identifier tex = this.haciaAbajo
 				? (activo ? TEX_BAJAR_SEL : TEX_BAJAR)
 				: (activo ? TEX_SUBIR_SEL : TEX_SUBIR);
-		context.drawTexture(tex, getX(), getY(), 0, 0, this.width, this.height, 20, 18);
+		// Region completa de la textura (20x18) dibujada al tamano del widget,
+		// aunque el widget sea mas pequeno que la textura.
+		context.drawTexture(tex, getX(), getY(), this.width, this.height, 0.0f, 0.0f, 20, 18, 20, 18);
 	}
 }
